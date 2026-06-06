@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'>
+  <link href='https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap' rel='stylesheet'>
+  <script src='https://cdn.tailwindcss.com'></script>
+</head>
+<body class="bg-[#0f172a] h-screen" x-data="appData()">
+  <div class="flex h-full">
+    <div class="w-64 p-4 bg-[#0f172a] text-white">
+      <div class="mb-4">
+        <h1 class="text-2xl font-bold">Todo App</h1>
+      </div>
+      <nav>
+        <ul>
+          <li class="mb-2"><a href="#" @click="filter = 'all'" :class="filter === 'all' ? 'bg-[#6c5ce7] text-white' : 'text-white'" class="p-2 rounded hover:bg-[#6c5ce7]">All Tasks</a></li>
+          <li class="mb-2"><a href="#" @click="filter = 'today'" :class="filter === 'today' ? 'bg-[#6c5ce7] text-white' : 'text-white'" class="p-2 rounded hover:bg-[#6c5ce7]">Today</a></li>
+          <li class="mb-2"><a href="#" @click="filter = 'upcoming'" :class="filter === 'upcoming' ? 'bg-[#6c5ce7] text-white' : 'text-white'" class="p-2 rounded hover:bg-[#6c5ce7]">Upcoming</a></li>
+          <li class="mb-2"><a href="#" @click="filter = 'completed'" :class="filter === 'completed' ? 'bg-[#6c5ce7] text-white' : 'text-white'" class="p-2 rounded hover:bg-[#6c5ce7]">Completed</a></li>
+          <li class="mb-2"><a href="#" @click="filter = 'trash'" :class="filter === 'trash' ? 'bg-[#6c5ce7] text-white' : 'text-white'" class="p-2 rounded hover:bg-[#6c5ce7]">Trash</a></li>
+        </ul>
+      </nav>
+      <div class="mt-4">
+        <h2 class="text-xl font-bold">Task Counter</h2>
+        <ul>
+          <li class="mb-2">All: <span x-text="tasks.filter(task => !task.completed).length"></span></li>
+          <li class="mb-2">Today: <span x-text="tasks.filter(task => !task.completed && task.dueDate === 'today').length"></span></li>
+          <li class="mb-2">Upcoming: <span x-text="tasks.filter(task => !task.completed && task.dueDate === 'upcoming').length"></span></li>
+          <li class="mb-2">Completed: <span x-text="tasks.filter(task => task.completed).length"></span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="flex-1 p-4">
+      <div class="mb-4">
+        <input type="text" x-model="search" placeholder="Search tasks" class="w-full p-2 rounded bg-[#1a202c] text-white">
+        <select x-model="priority" class="w-full p-2 rounded bg-[#1a202c] text-white mt-2">
+          <option value="">All priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap -mx-4">
+        <template x-for="task in tasks" :key="task.id">
+          <div x-show="filter === 'all' || filter === task.dueDate || (filter === 'completed' && task.completed)" class="w-full md:w-1/2 xl:w-1/3 p-4">
+            <div class="bg-[#1a202c] p-4 rounded shadow-md" :class="task.completed ? 'opacity-50' : ''">
+              <div class="flex justify-between mb-2">
+                <input type="checkbox" x-model="task.completed" @click="updateTask(task)" class="mr-2">
+                <button @click="deleteTask(task)" class="bg-[#6c5ce7] text-white p-2 rounded hover:bg-[#7853fa]">Delete</button>
+              </div>
+              <h2 x-text="task.title" :class="task.completed ? 'text-gray-500 line-through' : 'text-white'" class="text-lg font-bold mb-2"></h2>
+              <p x-text="task.priority" :class="task.priority === 'high' ? 'bg-[#f56565] text-white' : task.priority === 'medium' ? 'bg-[#fcc419] text-white' : 'bg-[#6c5ce7] text-white'" class="p-1 rounded mb-2"></p>
+              <p x-text="task.dueDate" class="text-white mb-2"></p>
+              <p x-text="task.category" class="text-white mb-2"></p>
+            </div>
+          </div>
+        </template>
+        <div x-show="tasks.filter(task => filter === 'all' || filter === task.dueDate || (filter === 'completed' && task.completed)).length === 0" class="w-full text-center text-white mt-4">
+          <h2 class="text-lg font-bold">No tasks found</h2>
+          <button @click="newTask()" class="bg-[#6c5ce7] text-white p-2 rounded hover:bg-[#7853fa] mt-2">Add new task</button>
+        </div>
+      </div>
+      <div class="fixed bottom-0 right-0 mb-4 mr-4">
+        <button @click="newTask()" class="bg-[#6c5ce7] text-white p-2 rounded hover:bg-[#7853fa]">Add new task</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src='https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js'></script>
+  <script>
+    function appData() {
+      return {
+        tasks: [
+          { id: 1, title: 'Buy groceries', priority: 'high', dueDate: 'today', category: 'Personal', completed: false },
+          { id: 2, title: 'Submit project report', priority: 'high', dueDate: 'today', category: 'Work', completed: false },
+          { id: 3, title: 'Call dentist for appointment', priority: 'medium', dueDate: 'upcoming', category: 'Health', completed: false },
+          { id: 4, title: 'Read 30 pages of book', priority: 'low', dueDate: 'upcoming', category: 'Personal', completed: false },
+          { id: 5, title: 'Review pull requests', priority: 'high', dueDate: 'today', category: 'Work', completed: false },
+          { id: 6, title: 'Plan weekend trip', priority: 'low', dueDate: 'upcoming', category: 'Personal', completed: false },
+          { id: 7, title: 'Team standup meeting notes', priority: 'medium', dueDate: 'today', category: 'Work', completed: false },
+          { id: 8, title: 'Pay electricity bill', priority: 'high', dueDate: 'upcoming', category: 'Finance', completed: false },
+        ],
+        filter: 'all',
+        search: '',
+        priority: '',
+        newTask() {
+          this.tasks.push({ id: this.tasks.length + 1, title: '', priority: '', dueDate: '', category: '', completed: false });
+        },
+        deleteTask(task) {
+          this.tasks = this.tasks.filter(t => t.id !== task.id);
+        },
+        updateTask(task) {
+          this.tasks = this.tasks.map(t => t.id === task.id ? task : t);
+        },
+      };
+    }
+  </script>
+</body>
+</html>
